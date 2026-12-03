@@ -11,14 +11,16 @@ FinShield is an attack-detect-defend-govern project built on [OWASP crAPI](https
 | Phase | Topic | Status |
 |---|---|---|
 | 0 | Environment setup | done: crAPI running, loopback-only verified |
-| 1 | Recon and tooling | not started |
+| 1 | Recon and tooling | done: 44-op inventory, roles, data flows, 9 candidates |
 | 2 | Testing documented weaknesses | not started |
 | 3 | Detection engineering (Wazuh) | not started |
 | 4 | Defence and hardening | not started |
 | 5 | Risk and compliance write-up | not started |
 
 ## Layout
-- `docs/`: architecture, attack surface, reports
+- `docs/`: architecture, attack surface, tooling setup, reports
+- `postman/`: generated collection and environment template (no secrets)
+- `scripts/`: exposure check, baseline recon, Postman builder
 - `notes/`: running findings log and lab notes
 - `evidence/`: curated request/response evidence (raw captures are git-ignored)
 - `.env.example`: configuration keys. Copy it to `.env`, which is never committed.

@@ -16,3 +16,11 @@ Security findings start in Phase 2. Phase 0 entries record environment facts and
 | 2026-11-30T04:28:00Z | Claude (for bahal) | From Wi-Fi IP 192.168.0.113 and WSL vEthernet IP: ports 8888/8025/5500/8443 refused; from 127.0.0.1: 200 OK | Lab not reachable from network |
 | 2026-11-30T04:28:00Z | Claude (for bahal) | Idle memory ~703 MiB total; crapi-chatbot and chromadb have no memory limit | Headroom OK for Wazuh; watch the unlimited ones |
 | 2026-11-30T04:28:00Z | Claude (for bahal) | Noticed adapter 192.168.56.1 ("Ethernet 2"): a typical VirtualBox host-only address | To be confirmed with user; no conflict observed |
+| 2026-12-03T19:13:06Z | Claude (for bahal) | Docker Desktop failed to start: secrets-engine could not rename stale engine.sock (AF_UNIX socket left from 2026-11-30) | Moved %LOCALAPPDATA%\docker-secrets-engine aside (renamed, not deleted); Docker started; did NOT use "Reset to factory defaults" |
+| 2026-12-03T19:13:06Z | Claude (for bahal) | Restarted crAPI; scripts/check-exposure.ps1 | PASS again (loopback-only) |
+| 2026-12-03T19:13:06Z | Claude (for bahal) | Installed Burp Suite Community 2026.3.3 and upgraded Postman to 12.39.5 via winget (hashes verified) | Tooling ready; GUI first-run is user's step |
+| 2026-12-03T19:13:06Z | Claude (for bahal) | Created lab users A and B (usera/userb@finshield.test); credentials only in git-ignored .env | Two identities for authz testing |
+| 2026-12-03T19:13:06Z | Claude (for bahal) | Baseline traffic: 14 authenticated calls 200; unauthenticated dashboard 404, workshop 401, community 401 | Inconsistent auth errors noted (candidate C8) |
+| 2026-12-03T19:13:06Z | Claude (for bahal) | Vehicle onboarding via emailed VIN+pincode for A and B; location endpoint returns email/fullName | Data flow mapped |
+| 2026-12-03T19:13:06Z | Claude (for bahal) | JWT: RS256, no kid, 168 h lifetime, role claim in token | Candidate C8 |
+| 2026-12-03T19:13:06Z | Claude (for bahal) | Spec inventory: 44 operations, 10 unauthenticated by design; 9 Phase 2 candidates (C1-C9) | docs/attack-surface.md |
