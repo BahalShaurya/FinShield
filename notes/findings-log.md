@@ -24,3 +24,7 @@ Security findings start in Phase 2. Phase 0 entries record environment facts and
 | 2026-12-03T19:13:06Z | Claude (for bahal) | Vehicle onboarding via emailed VIN+pincode for A and B; location endpoint returns email/fullName | Data flow mapped |
 | 2026-12-03T19:13:06Z | Claude (for bahal) | JWT: RS256, no kid, 168 h lifetime, role claim in token | Candidate C8 |
 | 2026-12-03T19:13:06Z | Claude (for bahal) | Spec inventory: 44 operations, 10 unauthenticated by design; 9 Phase 2 candidates (C1-C9) | docs/attack-surface.md |
+| 2026-12-03T20:22:40Z | Claude (for bahal) | Phase 2 tested candidates C1-C9 with lab users A/B; reproducible harness scripts/phase2_tests.py | 8 findings confirmed, 1 negative control, 1 inconclusive |
+| 2026-12-03T20:22:40Z | Claude (for bahal) | F1 BOLA vehicle location, F2 BOLA orders, F3 BFLA users/all, F4 BFLA admin video delete, F5 negative-qty credit mint, F6 pincode exposure, F7 SSRF contact_mechanic, F8 misconfig | docs/findings/phase2-findings.md |
+| 2026-12-03T20:22:40Z | Claude (for bahal) | C4a signup role/credit mass assignment = NOT vulnerable (fields ignored); C2 OTP throttling = inconclusive (500s, no lockout seen) | Recorded honestly, not claimed as findings |
+| 2026-12-03T20:22:40Z | Claude (for bahal) | Lab state mutated by tests (A credit raised via F5, seed video deleted via F4, test orders/users created) | Expected; reset with 'docker compose down -v && up' if a clean slate is needed |
