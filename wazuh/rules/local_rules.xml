@@ -1,0 +1,106 @@
+<!--
+  FinShield Phase 3: Wazuh detection rules for the Phase 2 findings.
+  Source: crAPI nginx combined access log (crapi-web), decoded by the built-in
+  web-accesslog decoder. Decoded fields available: url (path), id (HTTP status),
+  protocol (HTTP method), srcip. Rules extend the built-in web parent rule 31100.
+
+  Detection honesty (see docs/findings/phase3-detections.md):
+  - The access log has no token/user identity, so signature rules flag "this
+    sensitive action happened", not "it was cross-user abuse".
+  - Frequency rules catch enumeration/brute bursts; heavy legitimate use can trip
+    them (documented false-positive risk).
+  - Rule IDs use the local range 100100-100199.
+-->
+<group name="finshield,crapi,">
+
+  <!-- F3 (BFLA / excessive data exposure): customer-list endpoint touched -->
+  <rule id="100110" level="10">
+    <if_group>accesslog</if_group>
+    <url>/workshop/api/management/users/all</url>
+    <description>FinShield F3: customer-list endpoint accessed (BFLA/data exposure)</description>
+    <group>bfla,data_exposure,attack,owasp_api_bfla,</group>
+  </rule>
+
+  <!-- F4 (BFLA): admin-namespaced endpoint invoked -->
+  <rule id="100111" level="12">
+    <if_group>accesslog</if_group>
+    <url>/identity/api/v2/admin/</url>
+    <description>FinShield F4: admin endpoint invoked (possible missing role gate)</description>
+    <group>bfla,admin_action,attack,owasp_api_bfla,</group>
+  </rule>
+
+  <!-- F7 (SSRF): contact_mechanic called (attacker-controlled mechanic_api in body) -->
+  <rule id="100112" level="10">
+    <if_group>accesslog</if_group>
+    <url>/workshop/api/merchant/contact_mechanic</url>
+    <description>FinShield F7: contact_mechanic called (SSRF sink; target URL not in access log)</description>
+    <group>ssrf,attack,owasp_api_ssrf,</group>
+  </rule>
+
+  <!-- F1 (BOLA): vehicle-location object accessed -->
+  <rule id="100113" level="8">
+    <if_group>accesslog</if_group>
+    <url type="pcre2">/identity/api/v2/vehicle/[^/]+/location</url>
+    <description>FinShield F1: vehicle-location object accessed (BOLA candidate; owner not in log)</description>
+    <group>bola,sensitive_object,owasp_api_bola,</group>
+  </rule>
+
+  <!-- F2 (BOLA): single order fetch by numeric ID (base for enumeration rule) -->
+  <rule id="100120" level="2">
+    <if_group>accesslog</if_group>
+    <url type="pcre2">/workshop/api/shop/orders/\d+</url>
+    <description>crAPI order fetched by ID</description>
+    <group>bola,owasp_api_bola,</group>
+  </rule>
+  <rule id="100121" level="12" frequency="8" timeframe="20">
+    <if_matched_sid>100120</if_matched_sid>
+    <same_source_ip />
+    <description>FinShield F2: order-ID enumeration (8+ order fetches/20s from one source)</description>
+    <group>bola,enumeration,attack,owasp_api_bola,</group>
+  </rule>
+
+  <!-- C2 (OTP brute): check-otp calls (base + frequency) -->
+  <rule id="100130" level="2">
+    <if_group>accesslog</if_group>
+    <url>check-otp</url>
+    <description>crAPI OTP check attempt</description>
+    <group>authentication,owasp_api_auth,</group>
+  </rule>
+  <rule id="100131" level="12" frequency="10" timeframe="30">
+    <if_matched_sid>100130</if_matched_sid>
+    <same_source_ip />
+    <description>FinShield C2: OTP brute-force (10+ check-otp/30s from one source)</description>
+    <group>authentication,brute_force,attack,owasp_api_auth,</group>
+  </rule>
+
+  <!-- Behavioural: authentication-failure burst (401) -->
+  <!-- Base is level 2 (no individual alert) so only the burst (100141) alerts.
+       Tuning: a single 401 is a normal client error; alerting on each one was noise. -->
+  <rule id="100140" level="2">
+    <if_group>accesslog</if_group>
+    <id>^401$</id>
+    <description>crAPI request rejected (401 Unauthorized)</description>
+    <group>authentication_failed,</group>
+  </rule>
+  <rule id="100141" level="10" frequency="15" timeframe="30">
+    <if_matched_sid>100140</if_matched_sid>
+    <same_source_ip />
+    <description>FinShield: 401 burst (15+/30s from one source) - auth scanning / token spray</description>
+    <group>authentication_failed,attack,</group>
+  </rule>
+
+  <!-- Behavioural: not-found burst (404) = endpoint/ID scanning -->
+  <rule id="100150" level="2">
+    <if_group>accesslog</if_group>
+    <id>^404$</id>
+    <description>crAPI request to missing resource (404)</description>
+    <group>web_scan,</group>
+  </rule>
+  <rule id="100151" level="8" frequency="20" timeframe="30">
+    <if_matched_sid>100150</if_matched_sid>
+    <same_source_ip />
+    <description>FinShield: 404 burst (20+/30s from one source) - resource / endpoint scanning</description>
+    <group>web_scan,attack,</group>
+  </rule>
+
+</group>

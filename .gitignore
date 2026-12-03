@@ -19,3 +19,8 @@ evidence/raw/
 Thumbs.db
 .vscode/
 __pycache__/
+
+# Wazuh runtime artifacts (keep config/ and rules/, not live logs/captures)
+wazuh/logs/*.log
+wazuh/logs/*.json
+wazuh/config/ossec.conf.default
