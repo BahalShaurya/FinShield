@@ -1,0 +1,37 @@
+﻿check-exposure run at 2026-11-30T04:26:12Z
+
+== Docker published ports (container -> host binding) ==
+OK       crapi-web                           80/tcp -> 127.0.0.1:8888
+OK       crapi-web                           80/tcp -> 127.0.0.1:30080
+OK       crapi-web                           443/tcp -> 127.0.0.1:8443
+OK       crapi-web                           443/tcp -> 127.0.0.1:30443
+OK       crapi-chatbot                       5500/tcp -> 127.0.0.1:5500
+OK       mailhog                             8025/tcp -> 127.0.0.1:8025
+
+== Windows listeners on crAPI ports ==
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+127.0.0.1         5500         21484
+127.0.0.1         8025         21484
+127.0.0.1         8443         21484
+127.0.0.1         8888         21484
+127.0.0.1        30080         21484
+127.0.0.1        30443         21484
+
+
+
+RESULT: PASS (all published ports are loopback-only)
+
+== Network reachability test (2026-11-30T04:28:00Z) ==
+http://127.0.0.1:8888/        -> 200
+http://127.0.0.1:8888/health  -> 200
+http://127.0.0.1:8025/        -> 200
+Wi-Fi 192.168.0.113 ports 8888, 8025, 5500, 8443 -> TcpTestSucceeded=False (refused)
+WSL vEthernet 172.21.176.1 ports 8888, 8025, 5500, 8443 -> TcpTestSucceeded=False
+
+== Idle memory (docker stats --no-stream) ==
+crapi-identity 234.2MiB/384MiB | crapi-chatbot 156.5MiB/no limit | crapi-workshop 103.4MiB/512MiB
+postgresdb 85.6MiB/256MiB | mongodb 72.7MiB/128MiB | gateway 13.7MiB/50MiB | crapi-community 13.4MiB/192MiB
+chromadb 11.5MiB/no limit | crapi-web 7.3MiB/128MiB | mailhog 5.2MiB/128MiB
+Total ~703MiB of ~7.4GiB visible to Docker
