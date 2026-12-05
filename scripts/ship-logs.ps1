@@ -1,8 +1,15 @@
-# FinShield Phase 3: ship crAPI's nginx access log into the Wazuh manager.
-# Streams crapi-web's stdout straight into the manager container's own log file
-# (/var/ossec/logs/crapi-web-access.log), which the manager tails via a localfile.
-# Uses a native cmd pipe (PowerShell's object pipeline buffers and locks files).
-# Run in its own terminal; Ctrl-C to stop. Re-runnable.
+# FinShield: ship logs into the Wazuh manager (crAPI access log + gateway decision log).
+# Streams each container's stdout into a file the manager tails (localfile).
+# Native cmd pipes (PowerShell's object pipeline buffers and locks files).
+# Run in its own terminal; Ctrl-C stops both. Re-runnable.
 $docker = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe'
-Write-Host "Shipping crapi-web -> finshield-wazuh:/var/ossec/logs/crapi-web-access.log (Ctrl-C to stop)"
-cmd /c "`"$docker`" logs -f --since 1s crapi-web 2>&1 | `"$docker`" exec -i finshield-wazuh tee -a /var/ossec/logs/crapi-web-access.log >nul"
+
+# crAPI nginx access log -> /var/ossec/logs/crapi-web-access.log
+Start-Process -NoNewWindow cmd -ArgumentList '/c',"`"$docker`" logs -f --since 1s crapi-web 2>&1 | `"$docker`" exec -i finshield-wazuh tee -a /var/ossec/logs/crapi-web-access.log >nul"
+
+# Gateway decision log (JSON) -> /var/ossec/logs/finshield-gateway.json  (only the JSON lines)
+Start-Process -NoNewWindow cmd -ArgumentList '/c',"`"$docker`" logs -f --since 1s finshield-gateway 2>&1 | findstr /C:`"\`"decision\`"`" | `"$docker`" exec -i finshield-wazuh tee -a /var/ossec/logs/finshield-gateway.json >nul"
+
+Write-Host "Shipping crapi-web access log and finshield-gateway decision log into finshield-wazuh."
+Write-Host "Press Ctrl-C to stop (closes this window's shippers)."
+while ($true) { Start-Sleep 60 }

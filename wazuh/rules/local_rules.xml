@@ -103,4 +103,17 @@
     <group>web_scan,attack,</group>
   </rule>
 
+  <!-- Phase 4: FinShield hardening gateway decision logs (JSON). -->
+  <rule id="100160" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="decision">\.+</field>
+    <description>FinShield gateway log line</description>
+  </rule>
+  <rule id="100161" level="7">
+    <if_sid>100160</if_sid>
+    <field name="decision">^blocked</field>
+    <description>FinShield gateway BLOCKED a request: $(decision)</description>
+    <group>attack_blocked,gateway,</group>
+  </rule>
+
 </group>
