@@ -15,12 +15,20 @@ FinShield is an attack-detect-defend-govern project built on [OWASP crAPI](https
 | 2 | Testing documented weaknesses | done: 8 findings confirmed with evidence |
 | 3 | Detection engineering (Wazuh) | done: 8 rules firing, tuned, gaps documented |
 | 4 | Defence and hardening | done: gateway controls, before/after proven |
-| 5 | Risk and compliance write-up | not started |
+| 5 | Risk and compliance write-up | done: risk register, standards mapping, exec summary |
+
+## Start here (key documents)
+- **[Executive summary](docs/executive-summary.md)** — one page, with limitations.
+- [Risk register](docs/risk-register.md) · [Compliance mapping](docs/compliance-mapping.md)
+- Findings: [Phase 2 (vulns)](docs/findings/phase2-findings.md) · [Phase 3 (detections)](docs/findings/phase3-detections.md) · [Phase 4 (hardening)](docs/findings/phase4-hardening.md)
+- [Attack surface](docs/attack-surface.md) · [Architecture](docs/architecture.md)
 
 ## Layout
-- `docs/`: architecture, attack surface, tooling setup, reports
+- `docs/`: architecture, attack surface, findings, risk register, compliance, exec summary
+- `gateway/`: Phase 4 hardening reverse-proxy (OpenResty) config
+- `wazuh/`: Phase 3 detection rules and manager config
 - `postman/`: generated collection and environment template (no secrets)
-- `scripts/`: exposure check, baseline recon, Postman builder
+- `scripts/`: exposure check, recon, Postman builder, Wazuh/gateway setup, attack replay, before/after re-test
 - `notes/`: running findings log and lab notes
 - `evidence/`: curated request/response evidence (raw captures are git-ignored)
 - `.env.example`: configuration keys. Copy it to `.env`, which is never committed.
@@ -40,6 +48,8 @@ powershell -File scripts/check-exposure.ps1   # must print RESULT: PASS
 
 Clone crAPI first with `git clone https://github.com/OWASP/crAPI.git crAPI`. The clone is git-ignored, and the image versions used are recorded in `docs/image-digests.md`.
 
-## Limitations (Phase 0)
-- crAPI's LLM chatbot challenges need a paid API key, so they are out of scope.
-- Images use floating `latest` tags. Results are tied to the digests recorded on 2026-11-30.
+## Hardened path (Phase 4)
+Start the gateway with `scripts/gateway-up.ps1`; the hardened entry is http://127.0.0.1:8880 (crAPI direct stays on :8888 for before/after comparison).
+
+## Limitations
+See the [executive summary](docs/executive-summary.md#limitations-read-before-citing-any-result) for the full list. In short: crAPI is a training app (findings are documented challenges, not novel); code-level fixes are recommendations, not implemented; standards clause numbers are marked "to be confirmed"; Wazuh runs manager-only on 16 GB; the chatbot/LLM challenges need a paid key and are out of scope; `latest` image tags are pinned by digest in `docs/image-digests.md`.
